@@ -34,7 +34,11 @@ export default function AnalyzeInput({
           disabled={disabled}
           className="bg-white text-zinc-950 m-3 px-6 py-4 rounded-full text-lg font-extrabold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Analyze Now
+          {!disabled ? (
+            <p>Analyze Now</p>
+          ) : (
+            <p className="animate-pulse">Analyzing...</p>
+          )}
         </button>
       </div>
     </form>

@@ -22,7 +22,39 @@ export default function Analysis() {
 
     setPrompts(prompts);
 
+    const analyzedPrompts = [];
+
+    for (const prompt of prompts) {
+      const analyzedPrompt = await analyzePrompt(prompt);
+
+      analyzedPrompts.push(analyzedPrompt);
+    }
+
+    console.log({
+      analyzedPrompts,
+    });
+
     setIsLoading(false);
+  };
+
+  const analyzePrompt = async (prompt: string) => {
+    const geminiAnalysisResponse = await fetch("/api/analyze-gemini", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt }),
+    });
+
+    const geminiResult = await geminiAnalysisResponse.text();
+
+    const openaiAnalysisResponse = await fetch("/api/analyze-openai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt }),
+    });
+
+    const openaiResult = await openaiAnalysisResponse.text();
+
+    return { geminiResult, openaiResult };
   };
 
   return (
@@ -31,8 +63,10 @@ export default function Analysis() {
 
       {isLoading && (
         <div className="mt-8">
-          <p className="text-lg text-zinc-400 text-center animate-pulse">
-            Analyzing website...
+          <p className="text-lg text-zinc-400 text-center">
+            {prompts?.length
+              ? `Analyzing ${prompts.length} prompts...`
+              : "Analyzing website..."}
           </p>
         </div>
       )}
