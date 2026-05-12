@@ -9,6 +9,11 @@ export async function POST(request: Request) {
   const prompt = `
     Generate 5 AI prompts representing different buying journey stages that 
     potential customers might ask when looking for solutions this website provides.
+    Imagine you are a customer looking for solutions this website provides. You
+    do not know this website, you have never heard of it before. You also do not know
+    any of the products or services this website provides or any of the people working there. 
+    You are creating prompts that might be asked by a customer looking 
+    for solutions this website provides.
     
     Example for a CRM tool website:
     Awareness: "What tools help manage customer relationships?"
@@ -31,6 +36,7 @@ export async function POST(request: Request) {
     model: google("gemini-3.1-flash-lite"),
     prompt: prompt,
     tools: {
+      google_search: google.tools.googleSearch({}),
       url_context: google.tools.urlContext({}),
     },
   });

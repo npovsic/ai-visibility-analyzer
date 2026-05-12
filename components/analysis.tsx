@@ -1,0 +1,55 @@
+"use client";
+
+import { useState } from "react";
+import AnalyzeInput from "./analyze-input";
+
+export default function Analysis() {
+  const [prompts, setPrompts] = useState<string[] | null>(null);
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  const runAnalysis = async (url: string) => {
+    setPrompts(null);
+    setIsLoading(true);
+
+    const promptsResponse = await fetch("/api/generate-prompts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+
+    const prompts = await promptsResponse.json();
+
+    setPrompts(prompts);
+
+    setIsLoading(false);
+  };
+
+  return (
+    <>
+      <AnalyzeInput disabled={isLoading} onSubmit={runAnalysis} />
+
+      {isLoading && (
+        <div className="mt-8">
+          <p className="text-lg text-zinc-400 text-center animate-pulse">
+            Analyzing website...
+          </p>
+        </div>
+      )}
+
+      {prompts && (
+        <div className="mt-8">
+          <h3 className="text-lg font-bold mb-4">Prompts</h3>
+
+          <ul>
+            {prompts.map((prompt: string) => (
+              <li key={prompt} className="bg-zinc-900 p-4 rounded-md mb-4">
+                <p className="text-sm text-zinc-300">{prompt}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+}

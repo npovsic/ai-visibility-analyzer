@@ -1,4 +1,4 @@
-import AnalyzeInput from "@/components/analyze-input";
+import Analysis from "@/components/analysis";
 
 export default function Home() {
   return (
@@ -20,7 +20,7 @@ export default function Home() {
             business. Obviously.
           </p>
 
-          <AnalyzeInput />
+          <Analysis />
         </main>
       </div>
 
