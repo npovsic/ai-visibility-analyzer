@@ -3,11 +3,36 @@ import { generateText } from "ai";
 
 export async function POST(request: Request) {
   const body = await request.json();
-  console.log(body);
+
+  const { url } = body;
+
+  const prompt = `
+    Generate 5 AI prompts representing different buying journey stages that 
+    potential customers might ask when looking for solutions this website provides.
+    
+    Example for a CRM tool website:
+    Awareness: "What tools help manage customer relationships?"
+    Consideration: "Best CRM software for small businesses"
+    Decision: "Salesforce vs HubSpot comparison"
+    Problem-focused: "How to track customer communications effectively"
+    Solution-focused: "CRM with email integration recommendations"
+
+    Requirements:
+    - Analyze the website content to understand the business domain
+    - Create diverse prompts across different intent stages
+    
+    Return the prompts in a JSON array, only the JSON array, no other text. Only
+    include the prompt without the intent stages.
+
+    Website URL: ${url}
+  `;
 
   const { text } = await generateText({
-    model: google("gemini-2.5-flash"),
-    prompt: "Analyze the following website: " + body.url,
+    model: google("gemini-3.1-flash-lite"),
+    prompt: prompt,
+    tools: {
+      url_context: google.tools.urlContext({}),
+    },
   });
 
   return new Response(text);

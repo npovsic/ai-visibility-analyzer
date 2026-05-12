@@ -5,21 +5,30 @@ import { useState } from "react";
 export default function AnalyzeInput() {
   const [url, setUrl] = useState("");
 
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<string[] | null>(null);
+
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    fetch("/api/analyze", {
+
+    setResult(null);
+    setIsLoading(true);
+
+    fetch("/api/generate-prompts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url }),
     })
-      .then((res) => res.text())
+      .then((res) => res.json())
       .then((data) => {
         setResult(data);
       })
       .catch((err) => {
         console.error(err);
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
   };
 
@@ -36,16 +45,32 @@ export default function AnalyzeInput() {
 
         <button
           type="submit"
-          className="bg-white text-zinc-950 m-3 px-6 py-4 rounded-full text-lg font-extrabold cursor-pointer"
+          disabled={isLoading}
+          className="bg-white text-zinc-950 m-3 px-6 py-4 rounded-full text-lg font-extrabold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Analyze Now
         </button>
       </div>
 
+      {isLoading && (
+        <div className="mt-8">
+          <p className="text-lg text-zinc-400 text-center animate-pulse">
+            Analyzing website...
+          </p>
+        </div>
+      )}
+
       {result && (
-        <div className="mt-4">
-          <h3 className="text-lg font-bold">Result</h3>
-          <p className="text-sm text-zinc-500">{result}</p>
+        <div className="mt-8">
+          <h3 className="text-lg font-bold mb-4">Prompts</h3>
+
+          <ul>
+            {result.map((prompt: string) => (
+              <li key={prompt} className="bg-zinc-900 p-4 rounded-md mb-4">
+                <p className="text-sm text-zinc-300">{prompt}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </form>
