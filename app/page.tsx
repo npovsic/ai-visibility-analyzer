@@ -1,3 +1,5 @@
+import AnalyzeInput from "@/components/analyze-input";
+
 export default function Home() {
   return (
     <div className="flex flex-col">
@@ -18,20 +20,7 @@ export default function Home() {
             business. Obviously.
           </p>
 
-          <div className="input-container flex gap-2 w-full max-w-lg transition-all duration-200 shadow-sm shadow-blue-950 focus-within:ring-2 focus-within:ring-blue-950 bg-zinc-900 rounded-full">
-            <input
-              type="text"
-              className="outline-none flex-1 min-w-0 text-lg text-white ps-8 py-6"
-              placeholder="Enter your website's URL"
-            />
-
-            <button
-              type="submit"
-              className="bg-white text-zinc-950 m-3 px-6 py-4 rounded-full text-lg font-extrabold cursor-pointer"
-            >
-              Analyze Now
-            </button>
-          </div>
+          <AnalyzeInput />
         </main>
       </div>
 
