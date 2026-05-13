@@ -41,7 +41,7 @@ export default function AnalyzeInput({
 
   return (
     <form className="w-full max-w-lg mx-auto" onSubmit={handleSubmit}>
-      <div className="input-container flex gap-2 w-full  transition-all duration-200 shadow-sm shadow-blue-950 focus-within:ring-3 focus-within:ring-blue-950 bg-zinc-900 rounded-full">
+      <div className="input-container flex gap-2 w-full  transition-all duration-200 shadow-sm shadow-blue-950 focus-within:ring-3 focus-within:ring-blue-950 bg-slate-950 rounded-full">
         <input
           type="text"
           className="outline-none flex-1 min-w-0 text-lg text-white ps-8 py-6"
