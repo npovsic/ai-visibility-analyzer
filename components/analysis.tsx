@@ -11,6 +11,7 @@ export type GeneratePromptsResponse = {
 };
 
 export type AnalysisData = {
+  prompt: string;
   model: "gemini" | "openai";
   text: string;
   brands: string[];
@@ -69,6 +70,8 @@ export default function Analysis() {
     const geminiResult =
       (await geminiAnalysisResponse.json()) satisfies AnalysisData;
 
+    // Very basic, the prompt is basically the id for now.
+    geminiResult.prompt = prompt;
     geminiResult.model = "gemini";
 
     if (geminiResult) {
@@ -92,17 +95,74 @@ export default function Analysis() {
     return result;
   };
 
+  const fakeAnalysis = async () => {
+    setPromptsData({
+      brandName: "Samwell.ai",
+      prompts: [
+        "What is Samwell.ai?",
+        "How does Samwell.ai work?",
+        "What are the benefits of using Samwell.ai?",
+      ],
+    });
+
+    setAnalysisData([
+      {
+        prompt: "What is Samwell.ai?",
+        model: "gemini",
+        text: "Samwell.ai is a great AI essay writer.",
+        brands: ["Samwell.ai", "Quillbot", "Brand 2"],
+        sources: [
+          {
+            id: "1",
+            url: "https://www.samwell.ai",
+            title: "Samwell.ai",
+          },
+          {
+            id: "2",
+            url: "https://www.samwell.ai",
+            title: "Samwell.ai",
+          },
+          {
+            id: "3",
+            url: "https://www.samwell.ai",
+            title: "Samwell.ai",
+          },
+        ],
+      },
+      {
+        prompt: "How does Samwell.ai work?",
+        model: "gemini",
+        text: "Samwell.ai is a great AI essay writer.",
+        brands: ["Samwell.ai", "Quillbot"],
+        sources: [
+          {
+            id: "1",
+            url: "https://www.samwell.ai",
+            title: "Samwell.ai",
+          },
+        ],
+      },
+      {
+        prompt: "What are the benefits of using Samwell.ai?",
+        model: "gemini",
+        text: "Samwell.ai is a great AI essay writer.",
+        brands: ["Quillbot", "Brand 2"],
+        sources: [
+          {
+            id: "1",
+            url: "https://www.samwell.ai",
+            title: "Samwell.ai",
+          },
+        ],
+      },
+    ]);
+  };
+
   return (
     <div className="w-full flex flex-col gap-8">
       <AnalyzeInput disabled={isLoading} onSubmit={runAnalysis} />
 
-      <button
-        onClick={() =>
-          analyzePrompt("Is Samwell.ai better than other AI essay writers?")
-        }
-      >
-        Analyze prompt
-      </button>
+      <button onClick={() => fakeAnalysis()}>Analyze prompt</button>
 
       {isLoading && (
         <div className="flex justify-center items-center gap-4">
@@ -116,22 +176,8 @@ export default function Analysis() {
         </div>
       )}
 
-      {promptsData && (
-        <div className="w-full max-w-lg">
-          <h3 className="text-lg font-bold mb-4">Prompts</h3>
-
-          <ul>
-            {promptsData.prompts.map((prompt: string) => (
-              <li key={prompt} className="bg-zinc-900 p-4 rounded-md mb-4">
-                <p className="text-sm text-zinc-300">{prompt}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {analysisData && (
-        <Results brandName={"Samwell.ai"} analysisData={analysisData} />
+      {promptsData && analysisData && (
+        <Results promptsData={promptsData} analysisData={analysisData} />
       )}
     </div>
   );

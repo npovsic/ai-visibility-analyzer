@@ -7,6 +7,7 @@ export async function POST(request: Request) {
 
   const { prompt } = body;
 
+  // 1. step is to get the actual response for the original prompt.
   const { text: rawTextResponse, sources } = await generateText({
     // Gemini 2 actually allows the Google Search tool, so we can use it.
     model: google("gemini-2.5-flash-lite"),
@@ -16,8 +17,10 @@ export async function POST(request: Request) {
     },
   });
 
+  // 2. step is to wait for 5 seconds, so we don't get rate limited.
   await new Promise((resolve) => setTimeout(resolve, 5000));
 
+  // 3. step is to analyze the response for the prompt.
   const { text: analyzedTextResponse } = await generateText({
     model: google("gemini-2.5-flash-lite"),
     prompt: `

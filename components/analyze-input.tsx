@@ -14,7 +14,29 @@ export default function AnalyzeInput({
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    onSubmit(url);
+    try {
+      if (!url.trim()) {
+        throw new Error("URL is required");
+      }
+
+      let normalizedUrl = url;
+
+      if (!url.startsWith("http")) {
+        normalizedUrl = `https://${url}`;
+      }
+
+      const urlObject = new URL(normalizedUrl);
+
+      if (!urlObject.hostname) {
+        throw new Error("Invalid URL");
+      }
+
+      onSubmit(normalizedUrl);
+    } catch (error) {
+      console.error(error);
+
+      alert("Invalid URL");
+    }
   };
 
   return (

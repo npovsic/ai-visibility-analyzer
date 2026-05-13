@@ -1,48 +1,94 @@
 "use client";
 
-import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
+import { useMemo } from "react";
+import {
+  Pie,
+  PieChart,
+  PieSectorShapeProps,
+  ResponsiveContainer,
+  Sector,
+  Tooltip,
+} from "recharts";
 
 const VISIBLE_COLOR = "#22d3ee";
 const REMAINDER_COLOR = "#27272a";
 
-export default function ResultChart() {
-  const score = 50;
+type ResultChartData = {
+  brandName: string;
+  count: number;
+};
 
-  const clamped = Math.max(0, Math.min(100, score));
+export default function ResultChart({ data }: { data: ResultChartData[] }) {
+  const chartData = useMemo(() => {
+    return data.map(({ brandName, count }) => ({
+      name: brandName,
+      value: count,
+    }));
+  }, [data]);
 
-  const data = [
-    { name: "Visible", value: clamped },
-    { name: "Not visible", value: 100 - clamped },
+  // Temporary colors for the chart.
+  const COLORS = [
+    "#22d3ee",
+    "#3b82f6",
+    "#8b5cf6",
+    "#ec4899",
+    "#f59e0b",
+    "#84cc16",
+    "#f472b6",
+    "#fbbf24",
+    "#a855f7",
+    "#e2e8f0",
+    "#cbd5e1",
+    "#94a3b8",
   ];
 
+  const getColor = (index: number) => {
+    return COLORS[index % COLORS.length];
+  };
+
+  const CustomPieShape = (props: PieSectorShapeProps) => {
+    return <Sector {...props} fill={getColor(props.index)} />;
+  };
+
   return (
-    <div className="relative h-48 w-48">
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie
-            data={data}
-            dataKey="value"
-            nameKey="name"
-            innerRadius="70%"
-            outerRadius="100%"
-            startAngle={90}
-            endAngle={-270}
-            stroke="none"
-            isAnimationActive={false}
-          >
-            <Cell fill={VISIBLE_COLOR} />
-            <Cell fill={REMAINDER_COLOR} />
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
+    <div className="flex gap-8">
+      <div className="relative h-48 w-48">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={chartData}
+              dataKey="value"
+              nameKey="name"
+              innerRadius="70%"
+              outerRadius="100%"
+              startAngle={90}
+              endAngle={-270}
+              stroke="none"
+              cornerRadius="50%"
+              paddingAngle={5}
+              isAnimationActive={true}
+              shape={CustomPieShape}
+            ></Pie>
 
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold text-white">{clamped}%</span>
-
-        <span className="text-xs uppercase tracking-wide text-zinc-400">
-          Visibility
-        </span>
+            <Tooltip />
+          </PieChart>
+        </ResponsiveContainer>
       </div>
+
+      <ul>
+        {data.map(({ brandName, count }, index) => (
+          <li
+            key={brandName}
+            className="flex items-center gap-2 text-sm text-white mb-2"
+          >
+            <div
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: getColor(index) }}
+            ></div>
+            <span className="font-bold">{brandName}</span> ({count}x)
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
