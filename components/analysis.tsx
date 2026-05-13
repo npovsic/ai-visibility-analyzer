@@ -31,27 +31,31 @@ export default function Analysis() {
     setAnalysisData(null);
     setIsLoading(true);
 
-    const promptsResponse = await fetch("/api/generate-prompts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
-    });
+    try {
+      const promptsResponse = await fetch("/api/generate-prompts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
 
-    const promptsData = await promptsResponse.json();
+      const promptsData = await promptsResponse.json();
 
-    setPromptsData(promptsData);
+      setPromptsData(promptsData);
 
-    const analyzedPrompts = [];
+      const analyzedPrompts = [];
 
-    for (const prompt of promptsData.prompts) {
-      const analysisResults = await analyzePrompt(prompt);
+      for (const prompt of promptsData.prompts) {
+        const analysisResults = await analyzePrompt(prompt);
 
-      analyzedPrompts.push(...analysisResults);
+        analyzedPrompts.push(...analysisResults);
+      }
+
+      setAnalysisData(analyzedPrompts);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
     }
-
-    setAnalysisData(analyzedPrompts);
-
-    setIsLoading(false);
   };
 
   const analyzePrompt = async (prompt: string) => {
