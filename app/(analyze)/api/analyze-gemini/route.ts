@@ -1,18 +1,55 @@
-import { google } from "@ai-sdk/google";
-import { generateText } from "ai";
+import { google, GoogleLanguageModelOptions } from "@ai-sdk/google";
+import { generateText, Output } from "ai";
+import { z } from "zod/v4";
 
 export async function POST(request: Request) {
   const body = await request.json();
 
   const { prompt } = body;
 
-  const { text } = await generateText({
-    model: google("gemini-2.5-flash"),
+  const { text: rawTextResponse, sources } = await generateText({
+    // Gemini 2 actually allows the Google Search tool, so we can use it.
+    model: google("gemini-2.5-flash-lite"),
     prompt: prompt,
     tools: {
       google_search: google.tools.googleSearch({}),
     },
   });
 
-  return new Response(text);
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+
+  const { text: analyzedTextResponse } = await generateText({
+    model: google("gemini-2.5-flash-lite"),
+    prompt: `
+      Analyze the following text: ${rawTextResponse}
+      
+      Return all the brand names mentioned in the text.
+      
+      Save the response in a JSON array, only the JSON array, no other text. Only
+      include the brand name without the URL.
+      
+      Do not include markdown formatting, just return the raw JSON array.
+      
+      So the response should be like this:
+      [
+        "Brand Name 1",
+        "Brand Name 2",
+        "Brand Name 3"
+      ]
+    `,
+    providerOptions: {
+      google: {
+        structuredOutputs: false,
+      } satisfies GoogleLanguageModelOptions,
+    },
+    output: Output.object({
+      schema: z.array(z.string()),
+    }),
+  });
+
+  return Response.json({
+    text: rawTextResponse,
+    brands: JSON.parse(analyzedTextResponse),
+    sources,
+  });
 }

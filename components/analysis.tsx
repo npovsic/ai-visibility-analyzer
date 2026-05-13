@@ -5,13 +5,29 @@ import AnalyzeInput from "./analyze-input";
 import Loader from "./loader";
 import Results from "./results";
 
+export type GeneratePromptsResponse = {
+  brandName: string;
+  prompts: string[];
+};
+
+export type AnalysisData = {
+  model: "gemini" | "openai";
+  text: string;
+  brands: string[];
+  sources: Array<{ id: string; url: string; title: string }>;
+};
+
 export default function Analysis() {
-  const [prompts, setPrompts] = useState<string[] | null>(null);
+  const [promptsData, setPromptsData] =
+    useState<GeneratePromptsResponse | null>(null);
+
+  const [analysisData, setAnalysisData] = useState<AnalysisData[] | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
 
   const runAnalysis = async (url: string) => {
-    setPrompts(null);
+    setPromptsData(null);
+    setAnalysisData(null);
     setIsLoading(true);
 
     const promptsResponse = await fetch("/api/generate-prompts", {
@@ -20,67 +36,92 @@ export default function Analysis() {
       body: JSON.stringify({ url }),
     });
 
-    const prompts = await promptsResponse.json();
+    const promptsData = await promptsResponse.json();
 
-    setPrompts(prompts);
+    setPromptsData(promptsData);
 
     const analyzedPrompts = [];
 
-    for (const prompt of prompts) {
-      const analyzedPrompt = await analyzePrompt(prompt);
+    for (const prompt of promptsData.prompts) {
+      const analysisResults = await analyzePrompt(prompt);
 
-      analyzedPrompts.push(analyzedPrompt);
+      analyzedPrompts.push(...analysisResults);
     }
 
     console.log({
       analyzedPrompts,
     });
 
+    setAnalysisData(analyzedPrompts);
+
     setIsLoading(false);
   };
 
   const analyzePrompt = async (prompt: string) => {
+    const result = [];
+
     const geminiAnalysisResponse = await fetch("/api/analyze-gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt }),
     });
 
-    const geminiResult = await geminiAnalysisResponse.text();
+    const geminiResult =
+      (await geminiAnalysisResponse.json()) satisfies AnalysisData;
 
-    const openaiAnalysisResponse = await fetch("/api/analyze-openai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt }),
-    });
+    geminiResult.model = "gemini";
 
-    const openaiResult = await openaiAnalysisResponse.text();
+    if (geminiResult) {
+      result.push(geminiResult);
+    }
 
-    return { geminiResult, openaiResult };
+    // const openaiAnalysisResponse = await fetch("/api/analyze-openai", {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify({ prompt }),
+    // });
+
+    // const openaiResult = await openaiAnalysisResponse.text();
+
+    // if (openaiResult) {
+    //   result.push(openaiResult);
+    // }
+
+    setAnalysisData(result);
+
+    return result;
   };
 
   return (
     <div className="w-full flex flex-col gap-8">
       <AnalyzeInput disabled={isLoading} onSubmit={runAnalysis} />
 
+      <button
+        onClick={() =>
+          analyzePrompt("Is Samwell.ai better than other AI essay writers?")
+        }
+      >
+        Analyze prompt
+      </button>
+
       {isLoading && (
         <div className="flex justify-center items-center gap-4">
           <Loader size={32} />
 
           <p className="text-lg text-white text-center animate-pulse">
-            {prompts?.length
-              ? `Analyzing ${prompts.length} prompts...`
+            {promptsData?.prompts.length
+              ? `Analyzing ${promptsData.prompts.length} prompts...`
               : "Analyzing website..."}
           </p>
         </div>
       )}
 
-      {prompts && (
+      {promptsData && (
         <div className="w-full max-w-lg">
           <h3 className="text-lg font-bold mb-4">Prompts</h3>
 
           <ul>
-            {prompts.map((prompt: string) => (
+            {promptsData.prompts.map((prompt: string) => (
               <li key={prompt} className="bg-zinc-900 p-4 rounded-md mb-4">
                 <p className="text-sm text-zinc-300">{prompt}</p>
               </li>
@@ -89,7 +130,9 @@ export default function Analysis() {
         </div>
       )}
 
-      <Results />
+      {analysisData && (
+        <Results brandName={"Samwell.ai"} analysisData={analysisData} />
+      )}
     </div>
   );
 }

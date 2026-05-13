@@ -1,6 +1,7 @@
-import { google } from "@ai-sdk/google";
+import { google, GoogleLanguageModelOptions } from "@ai-sdk/google";
 import { openai } from "@ai-sdk/openai";
-import { generateText } from "ai";
+import { generateText, Output } from "ai";
+import z from "zod/v3";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -27,8 +28,24 @@ export async function POST(request: Request) {
     - Analyze the website content to understand the business domain
     - Create diverse prompts across different intent stages
     
-    Return the prompts in a JSON array, only the JSON array, no other text. Only
+    Fetch the brand name and store it in the response.
+    
+    Save the prompts in a JSON array, only the JSON array, no other text. Only
     include the prompt without the intent stages.
+    
+    Don't include json markdown formatting, just return the raw JSON object.
+    
+    So the response should be like this:
+    {
+      "brandName": "CRM software",
+      "prompts": [
+        "What tools help manage customer relationships?",
+        "Best CRM software for small businesses",
+        "Salesforce vs HubSpot comparison",
+        "How to track customer communications effectively",
+        "CRM with email integration recommendations"
+      ]
+    }
 
     Website URL: ${url}
   `;
@@ -36,6 +53,17 @@ export async function POST(request: Request) {
   const { text } = await generateText({
     model: google("gemini-3.1-flash-lite"),
     prompt: prompt,
+    providerOptions: {
+      google: {
+        structuredOutputs: false,
+      } satisfies GoogleLanguageModelOptions,
+    },
+    output: Output.object({
+      schema: z.object({
+        brandName: z.string(),
+        prompts: z.array(z.string()),
+      }),
+    }),
     tools: {
       url_context: google.tools.urlContext({}),
     },
@@ -46,5 +74,6 @@ export async function POST(request: Request) {
   //   prompt: prompt,
   // });
 
-  return new Response(text);
+  // The text should already be in JSON format.
+  return Response.json(JSON.parse(text));
 }

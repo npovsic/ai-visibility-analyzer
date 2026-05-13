@@ -5,7 +5,7 @@ export default function Home() {
     <div className="flex flex-col">
       <div className="flex flex-col min-h-screen">
         <header className="flex justify-between items-center text-white p-4">
-          <h1 className="text-sm font-bold">AI SEO Checker</h1>
+          <h1 className="text-sm font-bold">AI Visibility Checker</h1>
 
           <div className="bg-zinc-900 rounded-full p-4"></div>
         </header>
@@ -16,8 +16,8 @@ export default function Home() {
           </h2>
 
           <p className="text-lg text-center max-w-md mb-8">
-            AI SEO Checker is a tool that helps you check how well AI knows your
-            business. Obviously.
+            AI Visibility Checker is a tool that helps you check how well AI
+            knows your business. Obviously.
           </p>
 
           <Analysis />

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI SEO Checker",
-  description: "AI SEO Checker for your website",
+  title: "AI Visibility Checker",
+  description: "AI Visibility Checker for your website",
 };
 
 export default function RootLayout({
