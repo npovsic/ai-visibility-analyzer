@@ -24,8 +24,30 @@ export default function Home() {
         </main>
       </div>
 
-      <footer className="border-t border-zinc-800 text-white p-4">
-        Footer
+      <footer className="border-t border-zinc-800 bg-black text-white p-4 flex flex-col items-center gap-2">
+        <p>Nejc Povšič, © {new Date().getFullYear()}</p>
+
+        <div className="flex items-center gap-2">
+          <a
+            href="https://github.com/npovsic"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            GitHub
+          </a>
+
+          <p className="text-zinc-400">|</p>
+
+          <a
+            href="https://www.linkedin.com/in/nejc-povsic/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            LinkedIn
+          </a>
+        </div>
       </footer>
     </div>
   );
