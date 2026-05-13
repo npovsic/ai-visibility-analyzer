@@ -33,18 +33,18 @@ export async function POST(request: Request) {
     Website URL: ${url}
   `;
 
-  // const { text } = await generateText({
-  //   model: google("gemini-3.1-flash-lite"),
-  //   prompt: prompt,
-  //   tools: {
-  //     url_context: google.tools.urlContext({}),
-  //   },
-  // });
-
   const { text } = await generateText({
-    model: openai("gpt-4o-mini"),
+    model: google("gemini-3.1-flash-lite"),
     prompt: prompt,
+    tools: {
+      url_context: google.tools.urlContext({}),
+    },
   });
+
+  // const { text } = await generateText({
+  //   model: openai("gpt-4o-mini"),
+  //   prompt: prompt,
+  // });
 
   return new Response(text);
 }

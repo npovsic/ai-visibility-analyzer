@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import AnalyzeInput from "./analyze-input";
+import Loader from "./loader";
+import Results from "./results";
 
 export default function Analysis() {
   const [prompts, setPrompts] = useState<string[] | null>(null);
@@ -58,12 +60,14 @@ export default function Analysis() {
   };
 
   return (
-    <>
+    <div className="w-full flex flex-col gap-8">
       <AnalyzeInput disabled={isLoading} onSubmit={runAnalysis} />
 
       {isLoading && (
-        <div className="mt-8">
-          <p className="text-lg text-zinc-400 text-center">
+        <div className="flex justify-center items-center gap-4">
+          <Loader size={32} />
+
+          <p className="text-lg text-white text-center animate-pulse">
             {prompts?.length
               ? `Analyzing ${prompts.length} prompts...`
               : "Analyzing website..."}
@@ -72,7 +76,7 @@ export default function Analysis() {
       )}
 
       {prompts && (
-        <div className="mt-8">
+        <div className="w-full max-w-lg">
           <h3 className="text-lg font-bold mb-4">Prompts</h3>
 
           <ul>
@@ -84,6 +88,8 @@ export default function Analysis() {
           </ul>
         </div>
       )}
-    </>
+
+      <Results />
+    </div>
   );
 }

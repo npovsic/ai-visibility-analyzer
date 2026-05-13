@@ -18,7 +18,7 @@ export default function AnalyzeInput({
   };
 
   return (
-    <form className="w-full max-w-lg" onSubmit={handleSubmit}>
+    <form className="w-full max-w-lg mx-auto" onSubmit={handleSubmit}>
       <div className="input-container flex gap-2 w-full  transition-all duration-200 shadow-sm shadow-blue-950 focus-within:ring-3 focus-within:ring-blue-950 bg-zinc-900 rounded-full">
         <input
           type="text"
@@ -34,11 +34,7 @@ export default function AnalyzeInput({
           disabled={disabled}
           className="bg-white text-zinc-950 m-3 px-6 py-4 rounded-full text-lg font-extrabold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {!disabled ? (
-            <p>Analyze Now</p>
-          ) : (
-            <p className="animate-pulse">Analyzing...</p>
-          )}
+          {!disabled ? <p>Analyze Now</p> : <p>Analyzing...</p>}
         </button>
       </div>
     </form>
