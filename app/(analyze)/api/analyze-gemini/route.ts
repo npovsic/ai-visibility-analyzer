@@ -50,6 +50,35 @@ export async function POST(request: Request) {
     }),
   });
 
+  // The actual source is stored in the redirect location of
+  // the url that google grounding served back.
+  const actualSources = [];
+
+  for (const source of sources) {
+    try {
+      // A bit weird, but the url is not found in the type
+      // even though I see it when I inspect the type.
+      const url = (source as any).url;
+
+      const response = await fetch(url);
+
+      const actualUrl = response.headers.get("Location");
+
+      if (actualUrl) {
+        actualSources.push({
+          ...source,
+          url: actualUrl,
+        });
+      } else {
+        actualSources.push(source);
+      }
+    } catch (error) {
+      console.error(error);
+
+      actualSources.push(source);
+    }
+  }
+
   return Response.json({
     text: rawTextResponse,
     brands: JSON.parse(analyzedTextResponse),

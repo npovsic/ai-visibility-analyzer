@@ -49,10 +49,6 @@ export default function Analysis() {
       analyzedPrompts.push(...analysisResults);
     }
 
-    console.log({
-      analyzedPrompts,
-    });
-
     setAnalysisData(analyzedPrompts);
 
     setIsLoading(false);
@@ -61,36 +57,45 @@ export default function Analysis() {
   const analyzePrompt = async (prompt: string) => {
     const result = [];
 
-    // const geminiAnalysisResponse = await fetch("/api/analyze-gemini", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify({ prompt }),
-    // });
-
-    // const geminiResult =
-    //   (await geminiAnalysisResponse.json()) satisfies AnalysisData;
-
-    // // Very basic, the prompt is basically the id for now.
-    // geminiResult.prompt = prompt;
-    // geminiResult.model = "gemini";
-
-    // if (geminiResult) {
-    //   result.push(geminiResult);
-    // }
-
-    const openaiAnalysisResponse = await fetch("/api/analyze-openai", {
+    const geminiAnalysisResponse = await fetch("/api/analyze-gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt }),
     });
 
-    const openaiResult = await openaiAnalysisResponse.json();
+    try {
+      const geminiResult =
+        (await geminiAnalysisResponse.json()) satisfies AnalysisData;
 
-    if (openaiResult) {
-      result.push(openaiResult);
+      if (geminiResult) {
+        // Very basic, the prompt is basically the id for now.
+        geminiResult.prompt = prompt;
+        geminiResult.model = "gemini";
+
+        result.push(geminiResult);
+      }
+    } catch (error) {
+      console.error(error);
     }
 
-    setAnalysisData(result);
+    try {
+      const openaiAnalysisResponse = await fetch("/api/analyze-openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+
+      const openaiResult = await openaiAnalysisResponse.json();
+
+      if (openaiResult) {
+        openaiResult.prompt = prompt;
+        openaiResult.model = "openai";
+
+        result.push(openaiResult);
+      }
+    } catch (error) {
+      console.error(error);
+    }
 
     return result;
   };
@@ -162,17 +167,21 @@ export default function Analysis() {
     <div className="w-full flex flex-col gap-8">
       <AnalyzeInput disabled={isLoading} onSubmit={runAnalysis} />
 
-      <button onClick={() => analyzePrompt("What is Samwell.ai?")}>
+      {/* <button
+        onClick={() =>
+          analyzePrompt("Is Samwell.ai better than other AI essay writers?")
+        }
+      >
         Analyze prompt
-      </button>
+      </button> */}
 
       {isLoading && (
-        <div className="flex justify-center items-center gap-4">
+        <div className="max-w-lg mx-auto flex justify-center items-center gap-4">
           <Loader size={32} />
 
           <p className="text-lg text-white text-center animate-pulse">
             {promptsData?.prompts.length
-              ? `Analyzing ${promptsData.prompts.length} prompts...`
+              ? `This will take a while because we are using the best models available...` // Not really, we're using the free tier
               : "Analyzing website..."}
           </p>
         </div>

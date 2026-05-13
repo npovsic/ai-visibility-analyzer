@@ -21,7 +21,6 @@
 
 body {
   background-color: var(--background);
-  opacity: 0.8;
   background-image:
     repeating-radial-gradient(
       circle at 0 0,
@@ -29,7 +28,7 @@ body {
       var(--background) 10px
     ),
     repeating-linear-gradient(#444cf711, #444cf733);
-
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }

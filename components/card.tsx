@@ -7,7 +7,7 @@ export default function Card({
 }) {
   return (
     <div
-      className={`bg-zinc-900 p-4 rounded-md flex flex-col gap-8 ${className}`}
+      className={`bg-slate-900 p-4 rounded-md flex flex-col gap-8 ${className}`}
     >
       {children}
     </div>
